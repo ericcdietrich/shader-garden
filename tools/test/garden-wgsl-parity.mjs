@@ -86,7 +86,7 @@ const NON_TUNE_NAMES = ['uProbe', 'uProbeSel', 'SG_QUALITY', 'uCharPosX', 'uChar
 const PEER_FIELDS = ['Act', 'X', 'Z', 'Yaw', 'Gait', 'Speed', 'Hue'];
 const PEER_NAMES = ['uPeerCount', ...Array.from({ length: 7 }, (_, i) =>
   PEER_FIELDS.map((f) => `uPeer${i}${f}`)).flat()];
-const MP_NAMES = [...PEER_NAMES, 'uLeaseHeld', 'uLeaseHue', 'uSpongeOn', 'uLecternOn'];
+const MP_NAMES = [...PEER_NAMES, 'uLeaseHeld', 'uLeaseHue', 'uSpongeOn', 'uLecternOn', 'uSeekerBlind'];
 const expectedCustomNames = [...NON_TUNE_NAMES, ...wgsl.tunes.map((t) => t.name), ...MP_NAMES];
 const actualCustomNames = wgCustomUniformNames(wgslSrc);
 check('@sg-uniforms declares uProbe + uProbeSel + every @tune name + the MP names, in that order',
