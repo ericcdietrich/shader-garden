@@ -408,9 +408,9 @@ test('startRelay mounts GET /ice-credentials and answers the frozen contract end
     SG_TURN_TTL_SECONDS: '300',
     SG_TURN_CREDENTIALS_PER_MINUTE: '60',
   };
-  const port = 9100 + (process.pid % 500);
-  const { server, close } = startRelay({ port, host: '127.0.0.1', env, nowMs: () => 1_700_000_000_000 });
+  const { server, close } = startRelay({ port: 0, host: '127.0.0.1', env, nowMs: () => 1_700_000_000_000 });
   await new Promise((r) => server.on('listening', r));
+  const { port } = server.address();
   try {
     const got = await new Promise((resolve, reject) => {
       const req = http.request(

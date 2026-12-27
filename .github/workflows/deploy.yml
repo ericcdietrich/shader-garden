@@ -7,8 +7,10 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+env:
+  # This repository is private and has no Pages site. The public copy serves it.
+  PUBLIC_REPO: ericcdietrich/shader-garden
 
 concurrency:
   group: pages
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   test:
     # Reusable-workflow call: this makes the test battery a real job in this
-    # run's graph, so `upload` below can `needs:` it exactly like any other
+    # run's graph, so `publish` below can `needs:` it exactly like any other
     # job (no cross-workflow polling, no separate success/failure event to
     # interpret). test.yml is still its own file so it can independently
     # gate PRs via its own pull_request trigger.
@@ -58,18 +60,15 @@ jobs:
       - name: Fail on drift vs the committed chunk
         run: git diff --exit-code -- site/js/vendor/cm-editor.bundle.js
 
-  upload:
+  publish:
     needs: [test, editor-bundle-diff]
     runs-on: [self-hosted, shader-garden]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v6
-
       - name: Substitute repo placeholder
-        run: sed -i "s|OWNER_REPO_PLACEHOLDER|${{ github.repository }}|g" site/js/share.js
+        run: sed -i "s|OWNER_REPO_PLACEHOLDER|$PUBLIC_REPO|g" site/js/share.js
 
       - name: Stamp service-worker cache version
         # Every deploy byte-changes sw.js so returning clients' SW update check
@@ -224,18 +223,23 @@ jobs:
       - name: Check budgets
         run: python3 tools/check_budgets.py
 
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
-
-  deploy:
-    needs: upload
-    runs-on: [self-hosted, shader-garden]
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+      - name: Publish to the public repository's gh-pages branch
+        env:
+          # The host's global Git config sends the public address to this repository.
+          GIT_CONFIG_GLOBAL: /dev/null
+          GIT_AUTHOR_NAME: hearths-bots
+          GIT_AUTHOR_EMAIL: hearths-bots@users.noreply.github.com
+          GIT_COMMITTER_NAME: hearths-bots
+          GIT_COMMITTER_EMAIL: hearths-bots@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          remote="git@github.com:$PUBLIC_REPO.git"
+          git init -q -b gh-pages "$RUNNER_TEMP/pages"
+          cp -r site/. "$RUNNER_TEMP/pages/"
+          cd "$RUNNER_TEMP/pages"
+          touch .nojekyll
+          git fetch -q --depth 1 "$remote" gh-pages
+          git reset -q --soft FETCH_HEAD
+          git add -A
+          git commit -q -m "Gallery built from ${GITHUB_SHA::7}"
+          git push -q "$remote" gh-pages

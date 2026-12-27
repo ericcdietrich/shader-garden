@@ -3,20 +3,23 @@
 Operator guide: GitHub Pages setup, custom domain, and PWA install/caching
 notes.
 
-## 1. Enable GitHub Pages (Actions source)
+## 1. How the site reaches GitHub Pages
 
-The workflow at `.github/workflows/deploy.yml` uploads `site/` as a Pages
-artifact and deploys it on every push to `main`. There is no build step — the
-workflow only stamps two strings before upload: the repo name into
-`js/share.js` (`OWNER_REPO_PLACEHOLDER`, which is why the "source on GitHub"
-and issue links are dead placeholders in local dev) and the commit SHA into
-`sw.js`.
+Every push to `main` runs `.github/workflows/deploy.yml`. When its tests pass,
+it commits `site/` to the `gh-pages` branch of the public repository named in
+`PUBLIC_REPO`, and GitHub Pages serves that branch. There is no build step. The
+workflow stamps the public repository name into `js/share.js`
+(`OWNER_REPO_PLACEHOLDER`, which is why the "source on GitHub" and issue links
+are dead placeholders in local dev), the commit SHA into `sw.js`, and the relay
+settings into `assets/relay.json`.
 
-1. Push the repo to GitHub and make it public (or Pages-enabled private).
-2. Repo **Settings → Pages → Build and deployment → Source**: select
-   **GitHub Actions**.
-3. Push to `main` (or run the workflow manually via **Actions → Deploy to
-   GitHub Pages → Run workflow**).
+To set up a fresh copy:
+
+1. Create the public repository, push a `gh-pages` branch to it, and set
+   `PUBLIC_REPO` in the workflow.
+2. In that repository, open **Settings → Pages → Build and deployment**, choose
+   **Deploy from a branch**, and select `gh-pages` and `/ (root)`.
+3. Give the runner's SSH key write access to the public repository.
 4. The site appears at `https://<user>.github.io/<repo>/`. All URLs in the app
    are relative, so the subpath just works.
 
