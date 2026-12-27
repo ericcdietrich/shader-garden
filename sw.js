@@ -10,12 +10,12 @@
  * localhost/127.0.0.1 so a stray dev registration can't poison development.
  */
 
-// d02f6b5395cd97c0c111ce4139394e99f275e0de is substituted with the commit SHA at deploy time
+// 3d8c6a6ae919469059dca7cbd7b483d9213ffaf8 is substituted with the commit SHA at deploy time
 // (deploy.yml), so EVERY deploy byte-changes sw.js — the browser's SW update
 // check then reinstalls and rebuilds the precache. Without this, a content
 // deploy that doesn't touch sw.js would never reach returning clients.
 // Locally the literal placeholder is harmless: dev hosts never cache.
-const VERSION = 'v1-d02f6b5395cd97c0c111ce4139394e99f275e0de';
+const VERSION = 'v1-3d8c6a6ae919469059dca7cbd7b483d9213ffaf8';
 const CACHE_NAME = `shader-garden-${VERSION}`;
 
 const IS_DEV_HOST =
